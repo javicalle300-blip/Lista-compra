@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de la compra</title>
+<style>
+  body { font: 18px sans-serif; max-width: 30rem; margin: auto; padding: 1rem; }
+  input, button { font: inherit; padding: .6rem; }
+  li { display: flex; justify-content: space-between; padding: .5rem 0; }
+  .hecho { text-decoration: line-through; color: gray; }
+</style>
+
+<h1>Lista de la compra</h1>
+<form id="formulario">
+  <input id="texto" placeholder="Producto" autocomplete="off">
+  <button>Añadir</button>
+</form>
+<ul id="lista"></ul>
+
+<script>
+let productos = JSON.parse(localStorage.getItem('compra') || '[]');
+
+function guardar() {
+  localStorage.setItem('compra', JSON.stringify(productos));
+  pintar();
+}
+
+function pintar() {
+  lista.textContent = '';
+  productos.forEach((p, i) => {
+    const li = document.createElement('li');
+    const nombre = document.createElement('span');
+    nombre.textContent = p.nombre;
+    nombre.className = p.hecho ? 'hecho' : '';
+    nombre.onclick = () => { p.hecho = !p.hecho; guardar(); };
+    const borrar = document.createElement('button');
+    borrar.textContent = '✕';
+    borrar.onclick = () => { productos.splice(i, 1); guardar(); };
+    li.append(nombre, borrar);
+    lista.append(li);
+  });
+}
+
+formulario.onsubmit = e => {
+  e.preventDefault();
+  const n = texto.value.trim();
+  if (n) productos.push({ nombre: n, hecho: false });
+  texto.value = '';
+  guardar();
+};
+
+pintar();
+</script>
+</html>
